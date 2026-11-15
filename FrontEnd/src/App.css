@@ -5,7 +5,7 @@
 }
 
 body {
-  background: linear-gradient(135deg, #ff9966, #ff5e62);
+  background: linear-gradient(135deg, #000000, #ff5e62);
   min-height: 100vh;
   font-family: Arial, sans-serif;
 }
@@ -19,28 +19,28 @@ body {
 }
 
 .container {
-  background: white;
+  background: rgb(219, 206, 206);
   width: 500px;
   max-width: 90%;
   padding: 40px;
   border-radius: 20px;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 30px rgba(130, 109, 109, 0.2);
 }
 
 h1 {
-  color: #ff5e62;
+  color: #e7cdcd;
   margin-bottom: 20px;
 }
 
 h2 {
-  color: #333;
+  color: #988383;
   margin-bottom: 15px;
 }
 
 p {
   margin: 15px 0;
-  color: #666;
+  color: #0c0707;
 }
 
 ul {

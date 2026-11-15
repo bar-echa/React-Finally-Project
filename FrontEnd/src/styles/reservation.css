@@ -1,0 +1,31 @@
+.reservation-page {
+  min-height: 100vh;
+  padding: 40px;
+  text-align: center;
+  background: #fff8f0;
+}
+
+.reservation-page form {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: 90%;
+  margin: auto;
+  gap: 15px;
+}
+
+.reservation-page input,
+.reservation-page select {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.reservation-page button {
+  padding: 12px;
+  background: #ff6b35;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}

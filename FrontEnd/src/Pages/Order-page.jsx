@@ -1,42 +1,89 @@
-import React from "react";
+import { useState } from "react";
+import "../styles/order.css";
 
-function OrderPage({ setPage }) {
+function OrderPage({ orders, setOrders, setPage }) {
+  const [deliveryType, setDeliveryType] = useState("Pickup");
+  const [message, setMessage] = useState("");
+
+  const total = orders.reduce(
+    (sum, item) => sum + item.price,
+    0
+  );
+
+  const removeItem = (index) => {
+    const updatedOrders = orders.filter(
+      (_, i) => i !== index
+    );
+    setOrders(updatedOrders);
+  };
+
+  const confirmOrder = () => {
+    setMessage(
+      `Order Confirmed! (${deliveryType})`
+    );
+  };
+
   return (
-    <>
-      <h1>Order Page</h1>
+    <div className="order-page">
+      <h1>Your Order</h1>
 
-      <form>
-        <input
-          type="text"
-          placeholder="Customer Name"
-        />
+      {orders.length === 0 ? (
+        <p>No items in your order.</p>
+      ) : (
+        <>
+          {orders.map((item, index) => (
+            <div className="order-card" key={index}>
+              <h3>{item.name}</h3>
+              <p>${item.price}</p>
 
-        <br /><br />
+              <button
+                onClick={() => removeItem(index)}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
 
-        <select>
-          <option>Pizza</option>
-          <option>Burger</option>
-          <option>Pasta</option>
-          <option>Juice</option>
-        </select>
+          <h2>Total: ${total}</h2>
 
-        <br /><br />
+          <div className="delivery-section">
+            <label>
+              <input
+                type="radio"
+                value="Pickup"
+                checked={deliveryType === "Pickup"}
+                onChange={(e) =>
+                  setDeliveryType(e.target.value)
+                }
+              />
+              Pickup
+            </label>
 
-        <button type="submit">
-          Submit Order
-        </button>
-      </form>
+            <label>
+              <input
+                type="radio"
+                value="Delivery"
+                checked={deliveryType === "Delivery"}
+                onChange={(e) =>
+                  setDeliveryType(e.target.value)
+                }
+              />
+              Delivery
+            </label>
+          </div>
 
-      <br />
+          <button onClick={confirmOrder}>
+            Confirm Order
+          </button>
+
+          <p>{message}</p>
+        </>
+      )}
 
       <button onClick={() => setPage("menu")}>
-        Menu Page
+        Back To Menu
       </button>
-
-      <button onClick={() => setPage("reservation")}>
-        Reservation Page
-      </button>
-    </>
+    </div>
   );
 }
 

@@ -1,41 +1,80 @@
-import React from "react";
+import { useState } from "react";
+import "../styles/reservation.css";
 
 function Reservation({ setPage }) {
-  return (
-    <>
-      <h1>Reservation Page</h1>
+  const [reservation, setReservation] =
+    useState("");
 
-      <form>
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    setReservation(
+      " Reservation Confirmed!"
+    );
+  };
+
+  return (
+    <div className="reservation-page">
+      <h1>Table Reservation</h1>
+
+      <form onSubmit={handleSubmit}>
         <input
           type="text"
-          placeholder="Customer Name"
+          placeholder="Full Name"
+          required
         />
 
-        <br /><br />
+        <input
+          type="tel"
+          placeholder="Phone Number"
+          required
+        />
 
-        <input type="date" />
+        <input
+          type="date"
+          required
+        />
 
-        <br /><br />
+        <input
+          type="time"
+          required
+        />
 
-        <input type="time" />
+        <input
+          type="number"
+          placeholder="Number of Guests"
+          required
+        />
 
-        <br /><br />
+        <select required>
+          <option value="">
+            Select Event Type
+          </option>
+
+          <option>
+            Regular Dining
+          </option>
+
+          <option>
+            Birthday Party
+          </option>
+
+          <option>
+            Corporate Gathering
+          </option>
+        </select>
 
         <button type="submit">
-          Book Table
+          Reserve Table
         </button>
       </form>
 
-      <br />
+      <p>{reservation}</p>
 
       <button onClick={() => setPage("menu")}>
-        Menu Page
+        Back To Menu
       </button>
-
-      <button onClick={() => setPage("order")}>
-        Order Page
-      </button>
-    </>
+    </div>
   );
 }
 

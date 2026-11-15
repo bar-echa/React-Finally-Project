@@ -1,0 +1,32 @@
+.order-page {
+  padding: 40px;
+  text-align: center;
+  min-height: 100vh;
+  background: #f9f9f9;
+}
+
+.order-card {
+  background: white;
+  width: 300px;
+  margin: 15px auto;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.1);
+}
+
+.order-card button {
+  background: crimson;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.delivery-section {
+  margin: 20px 0;
+}
+
+.order-page button {
+  margin: 10px;
+}
