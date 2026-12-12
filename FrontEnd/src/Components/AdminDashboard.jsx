@@ -927,8 +927,9 @@ export default function AdminDashboard({
               <div>
                 <h2>Customer sentiment</h2>
                 <p>
-                  Automatically categorized with an explainable,
-                  multilingual keyword-based analysis.
+                  An explainable, multilingual Naive Bayes model with
+                  sentiment-rule corrections runs on this server; comments
+                  are not sent to external AI services.
                 </p>
               </div>
               <span className="admin-count">

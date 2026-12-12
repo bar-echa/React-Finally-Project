@@ -33,7 +33,7 @@ const createFeedback = async (req, res) => {
         }
 
         const cleanComment = comment.trim();
-        const analysis = analyzeSentiment(cleanComment);
+        const analysis = analyzeSentiment(cleanComment, language);
         const [result] = await pool.execute(
             `INSERT INTO customer_feedback
                 (comment, language, sentiment, sentiment_score)
