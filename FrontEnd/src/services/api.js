@@ -62,4 +62,13 @@ export const updateReservationStatus = (id, status, token) =>
         headers: { Authorization: `Bearer ${token}` }
     });
 
+// Customer feedback
+export const createFeedback = (data) =>
+    API.post("/feedback", data);
+
+export const getFeedback = (token) =>
+    API.get("/feedback", {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+
 export default API;

@@ -2,13 +2,16 @@
 import { useMemo, useState } from "react";
 import "../styles/order.css";
 import { createOrder } from "../services/api";
+import { translations } from "../services/translations";
+import LanguagePicker from "../Components/LanguagePicker";
 
 function OrderPage({
   setPage,
   cart = [],
   setCart,
-  orders = [],
   setOrders,
+  language,
+  setLanguage,
 }) {
   const [deliveryType, setDeliveryType] = useState("Pickup");
   const [customerName, setCustomerName] = useState("");
@@ -17,6 +20,8 @@ function OrderPage({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const text = translations[language].order;
+  const sharedText = translations[language];
 
   // Calculate displayed cart subtotal
   const subtotal = useMemo(
@@ -65,17 +70,17 @@ function OrderPage({
     setMessage("");
 
     if (cart.length === 0) {
-      setError("Your cart is empty.");
+      setError(text.cartEmptyError);
       return;
     }
 
     if (!customerName.trim() || !phone.trim()) {
-      setError("Please enter your name and phone number.");
+      setError(text.customerRequired);
       return;
     }
 
     if (deliveryType === "Delivery" && !address.trim()) {
-      setError("Please enter your delivery address.");
+      setError(text.addressRequired);
       return;
     }
 
@@ -89,7 +94,7 @@ function OrderPage({
     );
 
     if (!validItems) {
-      setError("One or more cart items have invalid IDs or quantities.");
+      setError(text.invalidItems);
       return;
     }
 
@@ -150,7 +155,7 @@ function OrderPage({
       setAddress("");
 
       setMessage(
-        `Your order has been saved successfully! Order ID: #${savedOrder.id}. Total: $${Number(savedOrder.total).toFixed(2)}`
+        `${text.saved} #${savedOrder.id}. ${text.orderTotal} $${Number(savedOrder.total).toFixed(2)}`
       );
 
     } catch (err) {
@@ -159,7 +164,7 @@ function OrderPage({
       setError(
         err.response?.data?.message ||
         err.message ||
-        "Unable to place your order. Please try again."
+        text.submitError
       );
 
     } finally {
@@ -168,7 +173,7 @@ function OrderPage({
   };
 
   return (
-    <div className="order-page">
+    <div className="order-page" lang={language}>
 
       {/* HEADER */}
       <header className="order-header">
@@ -176,18 +181,22 @@ function OrderPage({
           className="back-button"
           onClick={() => setPage("menu")}
         >
-          ← Back to Menu
+          {text.backToMenu}
         </button>
 
-        <div className="order-logo">
-          🍽️ Urban Taste
-        </div>
+        <div className="order-logo">🍽️ Urban Taste</div>
+
+        <LanguagePicker
+          language={language}
+          onChange={setLanguage}
+          className="order-language-picker"
+        />
 
         <button
           className="order-admin-button"
           onClick={() => setPage("admin")}
         >
-          Admin
+          {sharedText.admin}
         </button>
       </header>
 
@@ -195,19 +204,19 @@ function OrderPage({
       <main className="order-container">
 
         <div className="order-title">
-          <span>YOUR ORDER</span>
-          <h1>Shopping Cart & Checkout</h1>
-          <p>Review your items before placing your order.</p>
+          <span>{text.titleEyebrow}</span>
+          <h1>{text.title}</h1>
+          <p>{text.description}</p>
         </div>
 
         {/* SUCCESS */}
         {message && (
           <div className="order-success">
-            <h3>✓ Order Confirmed!</h3>
+            <h3>{text.confirmed}</h3>
             <p>{message}</p>
 
             <button onClick={() => setPage("menu")}>
-              Continue Shopping
+              {text.continueShopping}
             </button>
           </div>
         )}
@@ -225,18 +234,18 @@ function OrderPage({
             {/* CART ITEMS */}
             <section className="cart-section">
               <div className="checkout-section-heading">
-                <h2>Your Items</h2>
-                <span>{cart.length} different items</span>
+                <h2>{text.yourItems}</h2>
+                <span>{cart.length} {text.differentItems}</span>
               </div>
 
               {cart.length === 0 ? (
                 <div className="empty-cart">
                   <div>🛒</div>
-                  <h3>Your cart is empty</h3>
-                  <p>Add something delicious from our menu.</p>
+                  <h3>{text.emptyCart}</h3>
+                  <p>{text.emptyCartDescription}</p>
 
                   <button onClick={() => setPage("menu")}>
-                    Browse Menu
+                    {text.browseMenu}
                   </button>
                 </div>
               ) : (
@@ -259,14 +268,14 @@ function OrderPage({
                         <h3>{item.name}</h3>
 
                         <p>
-                          ${Number(item.price).toFixed(2)} each
+                          ${Number(item.price).toFixed(2)} {text.each}
                         </p>
 
                         <div className="quantity-control">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, -1)}
-                            aria-label={`Decrease ${item.name} quantity`}
+                            aria-label={`${text.decrease} ${item.name}`}
                           >
                             −
                           </button>
@@ -276,7 +285,7 @@ function OrderPage({
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, 1)}
-                            aria-label={`Increase ${item.name} quantity`}
+                            aria-label={`${text.increase} ${item.name}`}
                           >
                             +
                           </button>
@@ -297,7 +306,7 @@ function OrderPage({
                           className="remove-item"
                           onClick={() => removeItem(item.id)}
                         >
-                          Remove
+                          {text.remove}
                         </button>
                       </div>
                     </article>
@@ -308,22 +317,22 @@ function OrderPage({
 
             {/* CHECKOUT */}
             <aside className="checkout-section">
-              <h2>Order Summary</h2>
+              <h2>{text.summary}</h2>
 
               <div className="summary-row">
-                <span>Subtotal</span>
+                <span>{text.subtotal}</span>
                 <strong>${subtotal.toFixed(2)}</strong>
               </div>
 
               <div className="summary-row">
-                <span>GST (5%)</span>
+                <span>{text.tax}</span>
                 <strong>${tax.toFixed(2)}</strong>
               </div>
 
               <div className="summary-divider"></div>
 
               <div className="summary-total">
-                <span>Total</span>
+                <span>{text.total}</span>
                 <strong>${total.toFixed(2)}</strong>
               </div>
 
@@ -331,16 +340,16 @@ function OrderPage({
                 className="checkout-form"
                 onSubmit={confirmOrder}
               >
-                <h3>Customer Information</h3>
+                <h3>{text.customerInformation}</h3>
 
                 <label htmlFor="customerName">
-                  Full Name
+                  {text.fullName}
                 </label>
 
                 <input
                   id="customerName"
                   type="text"
-                  placeholder="Enter your full name"
+                  placeholder={text.namePlaceholder}
                   value={customerName}
                   onChange={(event) =>
                     setCustomerName(event.target.value)
@@ -349,13 +358,13 @@ function OrderPage({
                 />
 
                 <label htmlFor="customerPhone">
-                  Phone Number
+                  {text.phone}
                 </label>
 
                 <input
                   id="customerPhone"
                   type="tel"
-                  placeholder="Enter your phone number"
+                  placeholder={text.phonePlaceholder}
                   value={phone}
                   onChange={(event) =>
                     setPhone(event.target.value)
@@ -363,7 +372,7 @@ function OrderPage({
                   required
                 />
 
-                <h3>Order Type</h3>
+                <h3>{text.orderType}</h3>
 
                 <div className="delivery-options">
                   <button
@@ -375,7 +384,7 @@ function OrderPage({
                     }
                     onClick={() => setDeliveryType("Pickup")}
                   >
-                    🛍️ Pickup
+                    🛍️ {text.pickup}
                   </button>
 
                   <button
@@ -387,19 +396,19 @@ function OrderPage({
                     }
                     onClick={() => setDeliveryType("Delivery")}
                   >
-                    🚗 Delivery
+                    🚗 {text.delivery}
                   </button>
                 </div>
 
                 {deliveryType === "Delivery" && (
                   <>
                     <label htmlFor="deliveryAddress">
-                      Delivery Address
+                      {text.deliveryAddress}
                     </label>
 
                     <textarea
                       id="deliveryAddress"
-                      placeholder="Enter your full delivery address"
+                      placeholder={text.addressPlaceholder}
                       value={address}
                       onChange={(event) =>
                         setAddress(event.target.value)
@@ -415,12 +424,12 @@ function OrderPage({
                   disabled={cart.length === 0 || submitting}
                 >
                   {submitting
-                    ? "Placing Order..."
-                    : `Place Order · $${total.toFixed(2)}`}
+                    ? text.placingOrder
+                    : `${text.placeOrder} · $${total.toFixed(2)}`}
                 </button>
 
                 <p className="checkout-note">
-                  Payment is not processed online in this demo.
+                  {text.checkoutNote}
                 </p>
               </form>
             </aside>

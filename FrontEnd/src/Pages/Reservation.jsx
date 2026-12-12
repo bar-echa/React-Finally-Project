@@ -2,8 +2,15 @@
 import { useState } from "react";
 import "../styles/reservation.css";
 import { createReservation } from "../services/api";
+import { translations } from "../services/translations";
+import LanguagePicker from "../Components/LanguagePicker";
 
-function Reservation({ setPage, reservations = [], setReservations }) {
+function Reservation({
+  setPage,
+  setReservations,
+  language,
+  setLanguage,
+}) {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -16,6 +23,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const text = translations[language].reservation;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -48,24 +56,24 @@ function Reservation({ setPage, reservations = [], setReservations }) {
     setError("");
 
     if (!formData.name.trim() || !formData.phone.trim()) {
-      setError("Please enter your name and phone number.");
+      setError(text.nameRequired);
       return;
     }
 
     if (!formData.date || formData.date < today) {
-      setError("Please select today or a future reservation date.");
+      setError(text.dateRequired);
       return;
     }
 
     if (!formData.time) {
-      setError("Please select a reservation time.");
+      setError(text.timeRequired);
       return;
     }
 
     const guests = Number(formData.guests);
 
     if (!Number.isInteger(guests) || guests < 1 || guests > 30) {
-      setError("The number of guests must be between 1 and 30.");
+      setError(text.guestsRange);
       return;
     }
 
@@ -119,8 +127,8 @@ function Reservation({ setPage, reservations = [], setReservations }) {
 
       setMessage(
         reservationId
-          ? `Reservation submitted successfully! Your reference is #${reservationId}.`
-          : "Reservation submitted successfully! Your request is awaiting confirmation."
+          ? `${text.submitted} ${text.reference} #${reservationId}.`
+          : `${text.submitted} ${text.awaitingConfirmation}`
       );
 
       // Clear the form only after successful database submission
@@ -139,7 +147,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
       setError(
         err.response?.data?.message ||
         err.message ||
-        "Unable to submit your reservation. Please try again."
+        text.submitError
       );
 
     } finally {
@@ -148,14 +156,18 @@ function Reservation({ setPage, reservations = [], setReservations }) {
   };
 
   return (
-    <div className="reservation-page">
+    <div className="reservation-page" lang={language}>
+      <div className="reservation-language-toolbar">
+        <LanguagePicker
+          language={language}
+          onChange={setLanguage}
+          className="reservation-language-picker"
+        />
+      </div>
       <div className="reservation-header">
         <span>URBAN TABLE</span>
-        <h1>Reserve Your Table</h1>
-        <p>
-          Join us for a memorable dining experience.
-          Book your table using the form below.
-        </p>
+        <h1>{text.title}</h1>
+        <p>{text.description}</p>
       </div>
 
       <div className="reservation-container">
@@ -163,18 +175,18 @@ function Reservation({ setPage, reservations = [], setReservations }) {
           className="reservation-form"
           onSubmit={handleSubmit}
         >
-          <h2>Reservation Details</h2>
+          <h2>{text.details}</h2>
 
           <div className="reservation-field">
             <label htmlFor="reservation-name">
-              Full Name
+              {text.fullName}
             </label>
 
             <input
               id="reservation-name"
               type="text"
               name="name"
-              placeholder="Enter your full name"
+              placeholder={text.namePlaceholder}
               value={formData.name}
               onChange={handleChange}
               required
@@ -183,7 +195,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
 
           <div className="reservation-field">
             <label htmlFor="reservation-phone">
-              Phone Number
+              {text.phone}
             </label>
 
             <input
@@ -200,7 +212,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
           <div className="reservation-row">
             <div className="reservation-field">
               <label htmlFor="reservation-date">
-                Reservation Date
+                {text.date}
               </label>
 
               <input
@@ -216,7 +228,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
 
             <div className="reservation-field">
               <label htmlFor="reservation-time">
-                Reservation Time
+                {text.time}
               </label>
 
               <input
@@ -233,7 +245,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
           <div className="reservation-row">
             <div className="reservation-field">
               <label htmlFor="reservation-guests">
-                Number of Guests
+                {text.guests}
               </label>
 
               <input
@@ -250,7 +262,7 @@ function Reservation({ setPage, reservations = [], setReservations }) {
 
             <div className="reservation-field">
               <label htmlFor="reservation-event">
-                Event Type
+                {text.eventType}
               </label>
 
               <select
@@ -261,23 +273,23 @@ function Reservation({ setPage, reservations = [], setReservations }) {
                 required
               >
                 <option value="Regular Dining">
-                  Regular Dining
+                  {text.regularDining}
                 </option>
 
                 <option value="Birthday Party">
-                  Birthday Party
+                  {text.birthday}
                 </option>
 
                 <option value="Corporate Gathering">
-                  Corporate Gathering
+                  {text.corporate}
                 </option>
 
                 <option value="Anniversary">
-                  Anniversary
+                  {text.anniversary}
                 </option>
 
                 <option value="Private Event">
-                  Private Event
+                  {text.privateEvent}
                 </option>
               </select>
             </div>
@@ -295,8 +307,8 @@ function Reservation({ setPage, reservations = [], setReservations }) {
             disabled={submitting}
           >
             {submitting
-              ? "Submitting Reservation..."
-              : "Request Reservation"}
+              ? text.submitting
+              : text.submit}
           </button>
 
           {message && (
@@ -307,41 +319,34 @@ function Reservation({ setPage, reservations = [], setReservations }) {
         </form>
 
         <aside className="reservation-information">
-          <h2>Plan Your Visit</h2>
+          <h2>{text.planVisit}</h2>
 
-          <p>
-            We look forward to welcoming you to Urban Table.
-            Submit your request and our team can confirm
-            your reservation.
-          </p>
+          <p>{text.visitDescription}</p>
 
           <div className="reservation-info-item">
-            <strong>01 — Choose your date</strong>
-            <span>Select the day you would like to visit.</span>
+            <strong>{text.stepDate}</strong>
+            <span>{text.stepDateDescription}</span>
           </div>
 
           <div className="reservation-info-item">
-            <strong>02 — Tell us your party size</strong>
-            <span>Let us know how many guests are joining.</span>
+            <strong>{text.stepGuests}</strong>
+            <span>{text.stepGuestsDescription}</span>
           </div>
 
           <div className="reservation-info-item">
-            <strong>03 — Await confirmation</strong>
-            <span>
-              Your request will appear in our reservation
-              management dashboard.
-            </span>
+            <strong>{text.stepConfirmation}</strong>
+            <span>{text.stepConfirmationDescription}</span>
           </div>
         </aside>
       </div>
 
       <div className="reservation-navigation">
         <button onClick={() => setPage("menu")}>
-          ← Back to Menu
+          {text.backToMenu}
         </button>
 
         <button onClick={() => setPage("admin")}>
-          Admin Dashboard
+          {text.adminDashboard}
         </button>
       </div>
     </div>

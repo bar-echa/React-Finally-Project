@@ -11,6 +11,7 @@ import {
   updateMenuItem,
   deleteMenuItem,
   getMenu,
+  getFeedback,
 } from "../services/api";
 
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
@@ -21,6 +22,7 @@ const tabs = [
   "Menu",
   "Reservations",
   "Customers",
+  "Feedback",
   "Events",
 ];
 
@@ -61,6 +63,8 @@ export default function AdminDashboard({
   const [activeTab, setActiveTab] = useState("Overview");
   const [orderFilter, setOrderFilter] = useState("All");
   const [customerSearch, setCustomerSearch] = useState("");
+  const [feedbackEntries, setFeedbackEntries] = useState([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -174,6 +178,40 @@ export default function AdminDashboard({
     // Load when the authenticated admin changes.
   }, [token]);
 
+  useEffect(() => {
+    if (activeTab !== "Feedback" || !token) return;
+
+    let active = true;
+
+    Promise.resolve()
+      .then(() => {
+        if (active) {
+          setFeedbackLoading(true);
+          setError("");
+        }
+        return getFeedback(token);
+      })
+      .then((response) => {
+        if (active) setFeedbackEntries(response.data.feedback || []);
+      })
+      .catch((err) => {
+        console.error("Feedback loading error:", err);
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+            "Unable to load customer feedback."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setFeedbackLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, token]);
+
   // Statistics
   const completedOrders = orders.filter(
     (order) => order.status === "Completed"
@@ -226,6 +264,14 @@ export default function AdminDashboard({
     `${customer.name} ${customer.phone}`
       .toLowerCase()
       .includes(customerSearch.toLowerCase())
+  );
+
+  const feedbackSummary = feedbackEntries.reduce(
+    (summary, entry) => {
+      summary[entry.sentiment] = (summary[entry.sentiment] || 0) + 1;
+      return summary;
+    },
+    {}
   );
 
   // Save order status to MySQL
@@ -874,6 +920,70 @@ export default function AdminDashboard({
           </section>
         )}
 
+        {/* CUSTOMER FEEDBACK */}
+        {activeTab === "Feedback" && (
+          <section className="admin-panel">
+            <div className="admin-panel-heading">
+              <div>
+                <h2>Customer sentiment</h2>
+                <p>
+                  Automatically categorized with an explainable,
+                  multilingual keyword-based analysis.
+                </p>
+              </div>
+              <span className="admin-count">
+                {feedbackEntries.length} responses
+              </span>
+            </div>
+
+            <div className="feedback-summary" aria-label="Sentiment summary">
+              {["Positive", "Neutral", "Negative"].map((sentiment) => (
+                <div className={`feedback-summary-card ${sentiment.toLowerCase()}`} key={sentiment}>
+                  <span>{sentiment}</span>
+                  <strong>{feedbackSummary[sentiment] || 0}</strong>
+                </div>
+              ))}
+            </div>
+
+            {feedbackLoading ? (
+              <p className="admin-empty">Loading customer feedback...</p>
+            ) : feedbackEntries.length === 0 ? (
+              <p className="admin-empty">No customer feedback yet.</p>
+            ) : (
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>FEEDBACK</th>
+                      <th>LANGUAGE</th>
+                      <th>SENTIMENT</th>
+                      <th>RECEIVED</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {feedbackEntries.map((entry) => (
+                      <tr key={entry.id}>
+                        <td className="feedback-comment">{entry.comment}</td>
+                        <td>{({ en: "English", es: "Spanish", fr: "French" })[entry.language] || entry.language}</td>
+                        <td>
+                          <span className={`feedback-sentiment ${entry.sentiment.toLowerCase()}`}>
+                            {entry.sentiment} ({entry.sentiment_score > 0 ? "+" : ""}{entry.sentiment_score})
+                          </span>
+                        </td>
+                        <td>
+                          {new Date(entry.created_at).toLocaleString(
+                            ({ en: "en", es: "es", fr: "fr" })[entry.language] || "en"
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* EVENTS */}
         {activeTab === "Events" && (
           <section className="admin-panel">
@@ -1111,6 +1221,7 @@ function getTabIcon(tab) {
     Menu: "♧",
     Reservations: "▣",
     Customers: "♙",
+    Feedback: "♡",
     Events: "✳",
   };
 

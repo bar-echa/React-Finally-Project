@@ -18,6 +18,7 @@ import mango from "./assets/Mango.webp";
 
 // API
 import { getMenu } from "./services/api";
+import { languages } from "./services/translations";
 
 // Check MySQL boolean values correctly
 const isAvailable = (value) =>
@@ -29,6 +30,10 @@ const isAvailable = (value) =>
 // Main application
 function App() {
   const [page, setPage] = useState("menu");
+  const [language, setLanguage] = useState(() => {
+    const savedLanguage = localStorage.getItem("urbanTasteLanguage");
+    return languages[savedLanguage] ? savedLanguage : "en";
+  });
 
   // Customer shopping cart
   const [orders, setOrders] = useState([]);
@@ -58,6 +63,11 @@ function App() {
 
   const [loading, setLoading] = useState(true);
   const [menuError, setMenuError] = useState("");
+
+  const handleLanguageChange = (nextLanguage) => {
+    setLanguage(nextLanguage);
+    localStorage.setItem("urbanTasteLanguage", nextLanguage);
+  };
 
   // Convert database menu images to local image assets
   const getFoodImage = (item) => {
@@ -243,6 +253,8 @@ function App() {
               setOrders={setOrders}
               setPage={setPage}
               menu={menu}
+              language={language}
+              setLanguage={handleLanguageChange}
             />
           )}
         </>
@@ -253,7 +265,10 @@ function App() {
         <OrderPage
           cart={orders}
           setCart={setOrders}
+          setOrders={setOrders}
           setPage={setPage}
+          language={language}
+          setLanguage={handleLanguageChange}
         />
       )}
 
@@ -261,6 +276,9 @@ function App() {
       {page === "reservation" && (
         <Reservation
           setPage={setPage}
+          setReservations={setReservations}
+          language={language}
+          setLanguage={handleLanguageChange}
         />
       )}
 

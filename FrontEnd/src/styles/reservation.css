@@ -7,6 +7,17 @@
   font-family: inherit;
 }
 
+.reservation-language-toolbar {
+  max-width: 1050px;
+  margin: 0 auto 15px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reservation-language-picker select {
+  background: #fff;
+}
+
 .reservation-header {
   text-align: center;
   max-width: 650px;
